@@ -1,0 +1,32 @@
+
+name: Deploy BT Traders Backend
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Backend to Server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -e
+
+            cd /var/www/bttraders/backend
+
+            git fetch origin production
+            git reset --hard origin/production
+
+            npm install --omit=dev
+
+            pm2 restart bttraders-backend --update-env
+
+            echo "Backend deployment successful"
